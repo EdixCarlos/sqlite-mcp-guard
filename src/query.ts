@@ -23,7 +23,7 @@ export async function runQuery(config: Config, sql: string): Promise<QueryResult
 
   try {
     const request: QueryRequest = { dbPath: config.dbPath, hidden: config.hidden, maxRows: config.maxRows, sql };
-    child.stdin.on("error", () => {}); // the child may die before reading its input
+    child.stdin.on("error", () => {}); // EPIPE if the child was killed
     child.stdin.end(JSON.stringify(request));
 
     const output = await text(child.stdout);

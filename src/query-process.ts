@@ -1,5 +1,4 @@
-// Runs one query and exits. It is a separate process because a long SQLite step
-// blocks its thread and cannot be interrupted from JavaScript, but a process can be killed.
+// Separate process because node:sqlite is synchronous and a running query can't be interrupted.
 import { DatabaseSync, constants } from "node:sqlite";
 import { text } from "node:stream/consumers";
 import type { QueryRequest, QueryResponse } from "./query.ts";
@@ -17,12 +16,10 @@ function run(request: QueryRequest): QueryResponse {
   const db = new DatabaseSync(request.dbPath, { readOnly: true });
   const hidden = new Set(request.hidden);
 
-  // SQLite calls this while compiling the statement, for every table and column it touches,
-  // including the ones behind views, aliases and subqueries. No SQL parsing on our side.
   db.setAuthorizer((action, first, second) => {
     if (!ALLOWED_ACTIONS.has(action)) return constants.SQLITE_DENY;
     if (action === constants.SQLITE_READ && hidden.has(`${first}.${second}`.toLowerCase())) {
-      return constants.SQLITE_IGNORE; // the column reads as NULL
+      return constants.SQLITE_IGNORE; // reads as NULL
     }
     return constants.SQLITE_OK;
   });

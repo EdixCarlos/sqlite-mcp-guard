@@ -11,7 +11,6 @@ assertHiddenColumnsExist(config);
 const server = new McpServer({ name: "sqlite-mcp-guard", version: "0.1.0" });
 const annotations = { readOnlyHint: true, openWorldHint: false };
 
-/** Errors go back to the model as text so it can correct its own SQL. */
 async function reply(work: () => unknown) {
   try {
     return { content: [{ type: "text" as const, text: JSON.stringify(await work()) }] };

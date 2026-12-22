@@ -2,7 +2,7 @@ import { parseArgs } from "node:util";
 
 export type Config = {
   dbPath: string;
-  /** Lowercase "table.column" names the agent must never read. */
+  /** lowercase "table.column" */
   hidden: string[];
   maxRows: number;
   timeoutMs: number;

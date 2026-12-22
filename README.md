@@ -1,22 +1,17 @@
 # sqlite-mcp-guard
 
-An MCP server that lets an AI agent query a SQLite database without being able to change it, read hidden columns or hang the server.
+Read-only MCP server for SQLite, with hidden columns, a row limit and a query timeout.
 
-TypeScript, Node.js 24, no build step.
+TypeScript on Node.js 24, no build step.
 
-## Why
+## How it works
 
-Telling a model "only run SELECT and don't show emails" is a request, not a control. Checking the SQL with regular expressions fails on the first alias or view. Here SQLite itself enforces the rules while it compiles each statement.
+- The database is opened read-only, and an [authorizer](https://www.sqlite.org/c3ref/set_authorizer.html) rejects anything that isn't a read (`PRAGMA` and `ATTACH` included).
+- Columns passed with `--hide` return `NULL`. The authorizer works on the real column, so views, aliases and subqueries don't get around it.
+- Each query runs in a child process that is killed on timeout, because `node:sqlite` is synchronous.
+- If `--hide` names a column that doesn't exist, the server doesn't start.
 
-| Risk | Control |
-| --- | --- |
-| Writes, `PRAGMA`, `ATTACH` | Read-only connection, plus an authorizer that only allows reads |
-| Personal data | Hidden columns read as `NULL`, also through views, aliases, subqueries and filters |
-| Endless queries | Each query runs in its own process and is killed on timeout |
-| Huge results | Row limit, and the model is told when the result was cut |
-| Typo in `--hide` | The server refuses to start |
-
-## Run it
+## Run
 
 Needs Node.js 24.10 or later.
 
@@ -26,7 +21,7 @@ npm run seed   # creates demo.db
 npm test
 ```
 
-Client configuration (Claude Desktop and most MCP clients):
+MCP client configuration:
 
 ```json
 {
@@ -39,12 +34,12 @@ Client configuration (Claude Desktop and most MCP clients):
 }
 ```
 
-Options: `--hide table.column` (repeatable), `--max-rows 100`, `--timeout-ms 2000`.
+Options: `--hide table.column` (repeatable), `--max-rows` (default 100), `--timeout-ms` (default 2000).
 
 Tools: `list_tables`, `describe_table`, `query`.
 
-## Limits
+## Limitations
 
-- Starting a process per query costs around 100 ms. That is fine for an agent, not for an API.
-- Hiding is per column. There is no row-level control.
-- The agent can still see that a hidden column exists.
+- About 100 ms of overhead per query for the child process
+- No row-level filtering
+- Hidden columns still show up in the schema

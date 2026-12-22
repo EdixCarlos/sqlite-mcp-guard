@@ -8,7 +8,6 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { seed } from "../scripts/seed.ts";
 
-// Every test goes through a real MCP client and a real server process.
 const directory = mkdtempSync(join(tmpdir(), "sqlite-mcp-guard-"));
 const dbPath = join(directory, "test.db");
 const otherDb = join(directory, "other.db");

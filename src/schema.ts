@@ -31,7 +31,6 @@ export function describeTable(config: Config, table: string): Column[] {
   }));
 }
 
-/** A typo in --hide would silently expose data, so refuse to start instead. */
 export function assertHiddenColumnsExist(config: Config): void {
   const known = new Set(
     listTables(config).flatMap((table) =>

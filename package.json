@@ -1,7 +1,7 @@
 {
   "name": "sqlite-mcp-guard",
   "version": "0.1.0",
-  "description": "MCP server that lets an AI agent query a SQLite database without being able to change it or see hidden columns",
+  "description": "Read-only MCP server for SQLite with hidden columns and query limits",
   "type": "module",
   "private": true,
   "license": "MIT",
